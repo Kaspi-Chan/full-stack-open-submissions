@@ -109,7 +109,7 @@ const App = () => {
       <div>
         <h2>Log in to application</h2>
         <Nottificaton message={nottificaitonMessage} isError={isError} />
-        <form onSubmit={handleLogin}>
+        <form role='form' onSubmit={handleLogin}>
           <div>
             <label>
             username
