@@ -12,7 +12,7 @@ const Blog = ({ blog, user, handleLike, handleRemove }) => {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div style={blogStyle} className='blog'>
+    <div style={blogStyle} className='blog' data-testid='blog'>
       <div className='blog-content'>
         <span>{blog.title} </span>
         <span>{blog.author} </span>
