@@ -5,12 +5,15 @@ import loginService from './services/login'
 import Nottificaton from './components/Nottificaton'
 import Togglable from './components/Togglable'
 import BlogForm from './components/BlogForm'
+import Home from './components/Home'
+import Login from './components/Login'
+import { Link, Route, Routes, useNavigate } from 'react-router-dom'
+
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
+  const navigate = useNavigate()
 
   const [nottificaitonMessage, setNottificaitonMessage] = useState(null)
   const [isError, setIsError] = useState(false)
@@ -20,7 +23,7 @@ const App = () => {
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
-      setBlogs( blogs )
+      setBlogs(blogs)
     )
   }, [])
 
@@ -34,27 +37,23 @@ const App = () => {
     }
   }, [])
 
-  const handleLogin = async (event) => {
-    event.preventDefault()
-
+  const handleLogin = async (username, password) => {
     try {
       const user = await loginService.login({ username, password })
       window.localStorage.setItem('loggedInUser', JSON.stringify(user))
       setUser(user)
       blogService.setToken(user.token)
-      setUsername('')
-      setPassword('')
       handleNottification(`${user.name} successfully logged in !`, false)
     } catch {
       handleNottification('Wrong username or password', true)
+      throw new Error()
     }
-
-    console.log('logging in with', username, password)
   }
 
   const handleLogout = async () => {
     window.localStorage.removeItem('loggedInUser')
     setUser(null)
+    navigate('/')
   }
 
   const resetNottification = (time = 5000) => {
@@ -83,6 +82,11 @@ const App = () => {
   }
 
   const handleLike = async (blog) => {
+    if (user === null) {
+      handleNottification('You must be logged in to like a blog', true)
+      return
+    }
+
     try {
       const updatedBlog = await blogService.updateLikes({ ...blog, likes: blog.likes + 1 })
       setBlogs(blogs.map(b => b.id === updatedBlog.id ? updatedBlog : b))
@@ -99,63 +103,52 @@ const App = () => {
       await blogService.deleteBlog(blog.id)
       setBlogs(blogs.filter(b => b.id !== blog.id))
       handleNottification('Blog removed!', false)
+      navigate('/')
     } catch (error) {
       handleNottification(`Couldn't remove blog: ${error}`, true)
     }
   }
 
-  if (user === null) {
-    return (
-      <div>
-        <h2>Log in to application</h2>
-        <Nottificaton message={nottificaitonMessage} isError={isError} />
-        <form role='form' onSubmit={handleLogin}>
-          <div>
-            <label>
-            username
-              <input
-                type='text'
-                value={username}
-                onInput={({ target }) => setUsername(target.value)} />
-            </label>
-          </div>
-          <div>
-            <label>
-            password
-              <input
-                type='password'
-                value={password}
-                onInput={({ target }) => setPassword(target.value)} />
-            </label>
-          </div>
-          <button type='submit'>login</button>
-        </form>
-      </div>
-    )
+  const padding = {
+    padding: 5
   }
 
   return (
     <div>
-      <h2>blogs</h2>
       <Nottificaton message={nottificaitonMessage} isError={isError} />
-      <p>{user.name} logged in <button onClick={handleLogout}>logout</button></p>
 
-      <Togglable
-        label="create new blog"
-        visible={showBlogForm}
-        setVisible={setShowBlogForm}>
-        <h2>Create new</h2>
-        <BlogForm addBlog={addBlog} handleNottification={handleNottification} />
-      </Togglable>
+      <div>
+        <Link style={padding} to="/">blogs</Link>
+        {
+          user 
+          ? <button onClick={handleLogout}>logout</button> 
+          : <Link style={padding} to="/login">login</Link>
+        }
+      </div>
 
-      {sortedBlogs.map(blog =>
-        <Blog
-          key={blog.id}
-          blog={blog}
-          handleLike={handleLike}
-          handleRemove={handleRemove}
-          user={user} />
-      )}
+      <Routes>
+        <Route path='/blogs/:id' element={<Blog 
+        blogs={blogs} user={user} handleLike={handleLike} handleRemove={handleRemove} />} />
+        <Route path="/" element={
+          <Home 
+            sortedBlogs={sortedBlogs}
+            handleLike={handleLike}
+            handleRemove={handleRemove}
+            user={user}
+          />
+        }/>
+        <Route path="/login" element={
+          <Login handleLogin={handleLogin} user={user} />
+        } />
+      </Routes>
+
+      {/* <Togglable
+          label="create new blog"
+          visible={showBlogForm}
+          setVisible={setShowBlogForm}>
+          <h2>Create new</h2>
+          <BlogForm addBlog={addBlog} handleNottification={handleNottification} />
+        </Togglable> */}
     </div>
   )
 }

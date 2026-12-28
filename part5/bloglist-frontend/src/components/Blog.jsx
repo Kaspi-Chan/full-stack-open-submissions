@@ -1,27 +1,26 @@
 import { useState } from 'react'
+import { useParams } from 'react-router-dom'
 
-const Blog = ({ blog, user, handleLike, handleRemove }) => {
+const Blog = ({ blogs, user, handleLike, handleRemove }) => {
   const blogStyle = {
-    paddingTop: 10,
     paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
     marginBottom: 5
   }
 
-  const [expanded, setExpanded] = useState(false)
+  const id = useParams().id
+  const blog = blogs.find(b => b.id === id)
+
+  if (!blog) {
+    return null
+  }
 
   return (
     <div style={blogStyle} className='blog' data-testid='blog'>
       <div className='blog-content'>
-        <span>{blog.title} </span>
-        <span>{blog.author} </span>
-        <button onClick={() => setExpanded(!expanded)}>
-          {expanded ? 'hide' : 'view'}
-        </button>
+        <h1>{blog.author} : {blog.title} </h1>
       </div>
-      <div className='blog-secondary-content' style={{ display: expanded ? '' : 'none' }}>
-        <div>URL: {blog.url}</div>
+      <div className='blog-secondary-content'>
+        <a href={blog.url}>{blog.url}</a>
         <div>
           likes: {blog.likes}
           <button onClick={async () => handleLike(blog)}>like</button>
