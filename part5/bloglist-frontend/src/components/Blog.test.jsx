@@ -2,55 +2,75 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Blog from './Blog'
 
+const assertAlwaysDisplayedContent = () => {
+  const title = screen.getByRole('heading', { name: /test title/i })
+  const author = screen.getByRole('heading', { name: /test author/i })
+
+  const url = screen.getByText('https://test.com', { exact: false })
+  const likes = screen.getByText('5', { exact: false })
+
+  expect(title).toBeDefined()
+  expect(author).toBeDefined()
+  expect(url).toBeVisible()
+  expect(likes).toBeVisible()
+}
+
 describe('<Blog />', () => {
+  const user = {
+    name: 'Test User',
+    username: 'testuser'
+  }
+
   const blogData = {
     title: 'Test title',
     author: 'Test Author',
     likes: 5,
-    url: 'https://test.com'
+    url: 'https://test.com',
+    user: user
   }
 
-  test('renders content', () => {
-    const { container } = render(<Blog blog={blogData} />)
-    const hiddenpart = container.querySelector('.blog-secondary-content')
+  test('renders content for logged out user', () => {
+    render(<Blog blog={blogData} />)
+    assertAlwaysDisplayedContent()
 
-    const title = screen.getByText('Test title')
-    const author = screen.getByText('Test Author')
-    expect(title).toBeDefined()
-    expect(author).toBeDefined()
+    const likeButton = screen.queryByText('like')
+    const removeButton = screen.queryByText('remove')
 
-    expect(hiddenpart).not.toBeVisible()
-    const url = screen.getByText('https://test.com', { exact: false })
-    const likes = screen.getByText('5', { exact: false })
-    expect(url).not.toBeVisible()
-    expect(likes).not.toBeVisible()
+    expect(likeButton).not.toBeInTheDocument()
+    expect(removeButton).not.toBeInTheDocument()
   })
 
-  test('renders hidden content after view button is clicked', async () => {
-    render(<Blog blog={blogData} />)
+  test('renders content for logged in user', () => {
+    render(<Blog blog={blogData} user={{...user, username: 'notcreator'}} />)
+    assertAlwaysDisplayedContent()
 
-    const user = userEvent.setup()
-    const button = screen.getByText('view')
-    await user.click(button)
+    const likeButton = screen.getByRole('button', { name: 'like' })
+    const removeButton = screen.queryByText('remove')
 
-    const url = screen.getByText('https://test.com', { exact: false })
-    const likes = screen.getByText('5', { exact: false })
-    expect(url).toBeVisible()
-    expect(likes).toBeVisible()
+    expect(likeButton).toBeVisible()
+    expect(removeButton).not.toBeInTheDocument()
+  })
+
+  test('renders content for logged in user who is the creator', () => {
+    render(<Blog blog={blogData} user={user} />)
+    assertAlwaysDisplayedContent()
+
+    const likeButton = screen.getByRole('button', { name: 'like' })
+    const removeButton = screen.getByRole('button', { name: 'remove' })
+
+    expect(likeButton).toBeVisible()
+    expect(removeButton).toBeVisible()
   })
 
   test('the like event handler is triggered twice if clicked twice', async () => {
     const mockHandler = vi.fn()
 
-    render(<Blog blog={blogData} handleLike={mockHandler} />)
+    render(<Blog blog={blogData} user={user} handleLike={mockHandler} />)
 
-    const user = userEvent.setup()
-    const viewButton = screen.getByText('view')
-    await user.click(viewButton)
-
-    const likesButton = screen.getByText('like')
-    await user.click(likesButton)
-    await user.click(likesButton)
+    const event = userEvent.setup()
+    const likeButton = screen.getByRole('button', { name: 'like' })
+    await event.click(likeButton)
+    await event.click(likeButton)
 
     expect(mockHandler.mock.calls).toHaveLength(2)
   })
