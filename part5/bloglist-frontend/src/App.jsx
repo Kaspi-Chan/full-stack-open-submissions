@@ -7,12 +7,23 @@ import Togglable from './components/Togglable'
 import BlogForm from './components/BlogForm'
 import Home from './components/Home'
 import Login from './components/Login'
-import { Link, Route, Routes, useNavigate } from 'react-router-dom'
+import { Link, Route, Routes, useMatch, useNavigate } from 'react-router-dom'
+import CreateBlog from './components/CreateBlog'
 
+const getUserFromLocalStorage = () => {
+  const loggedInUserJSON = window.localStorage.getItem('loggedInUser')
+  if (loggedInUserJSON) {
+    return JSON.parse(loggedInUserJSON)
+  }
+  return null
+}
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState(getUserFromLocalStorage())
+
+  const match = useMatch('/blogs/:id')
+  const blog = match ? blogs.find(b => b.id === match.params.id) : null
   const navigate = useNavigate()
 
   const [nottificaitonMessage, setNottificaitonMessage] = useState(null)
@@ -29,11 +40,10 @@ const App = () => {
 
   useEffect(() => {
     // sign in here
-    const loggedInUser = window.localStorage.getItem('loggedInUser')
+    const loggedInUser = getUserFromLocalStorage()
     if (loggedInUser) {
-      const user = JSON.parse(loggedInUser)
-      setUser(user)
-      blogService.setToken(user.token)
+      setUser(loggedInUser)
+      blogService.setToken(loggedInUser.token)
     }
   }, [])
 
@@ -74,6 +84,7 @@ const App = () => {
       setBlogs(blogs.concat(newBlog))
       handleNottification(`a new blog "${newBlog.title}"! by ${newBlog.author} added`, false)
       setShowBlogForm(false)
+      navigate(`/`)
       return true
     } catch (error) {
       handleNottification(`Couldn't create new blog: ${error}`, true)
@@ -119,6 +130,9 @@ const App = () => {
 
       <div>
         <Link style={padding} to="/">blogs</Link>
+        {user && (
+          <Link style={padding} to="/new-blog">new blog</Link>
+        )}
         {
           user 
           ? <button onClick={handleLogout}>logout</button> 
@@ -127,8 +141,13 @@ const App = () => {
       </div>
 
       <Routes>
-        <Route path='/blogs/:id' element={<Blog 
-        blogs={blogs} user={user} handleLike={handleLike} handleRemove={handleRemove} />} />
+        <Route path='/blogs/:id' element={
+          <Blog 
+            blog={blog} 
+            user={user} 
+            handleLike={handleLike} 
+            handleRemove={handleRemove} 
+          />} />
         <Route path="/" element={
           <Home 
             sortedBlogs={sortedBlogs}
@@ -140,15 +159,12 @@ const App = () => {
         <Route path="/login" element={
           <Login handleLogin={handleLogin} user={user} />
         } />
+        {user && 
+          <Route path="/new-blog" element={
+            <CreateBlog addBlog={addBlog} handleNottification={handleNottification} />
+          } />
+        }
       </Routes>
-
-      {/* <Togglable
-          label="create new blog"
-          visible={showBlogForm}
-          setVisible={setShowBlogForm}>
-          <h2>Create new</h2>
-          <BlogForm addBlog={addBlog} handleNottification={handleNottification} />
-        </Togglable> */}
     </div>
   )
 }

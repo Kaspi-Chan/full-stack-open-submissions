@@ -1,14 +1,8 @@
-import { useState } from 'react'
-import { useParams } from 'react-router-dom'
-
-const Blog = ({ blogs, user, handleLike, handleRemove }) => {
+const Blog = ({ blog, user, handleLike, handleRemove }) => {
   const blogStyle = {
     paddingLeft: 2,
     marginBottom: 5
   }
-
-  const id = useParams().id
-  const blog = blogs.find(b => b.id === id)
 
   if (!blog) {
     return null
