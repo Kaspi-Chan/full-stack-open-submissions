@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom"
-import Blog from "./Blog"
+import { Link } from 'react-router-dom'
 
 const Home = ({ sortedBlogs }) => {
   return (
@@ -7,7 +6,7 @@ const Home = ({ sortedBlogs }) => {
       <h2>blogs</h2>
       <ul>
         {sortedBlogs.map(blog =>
-          <li key={blog.id}>
+          <li key={blog.id} data-testid='blog'>
             <Link to={`/blogs/${blog.id}`}>
               {blog.title} by {blog.author}
             </Link>
@@ -15,12 +14,6 @@ const Home = ({ sortedBlogs }) => {
         )}
       </ul>
     </div>
-      //   <Blog
-      //     key={blog.id}
-      //     blog={blog}
-      //     handleLike={handleLike}
-      //     handleRemove={handleRemove}
-      //     user={user} />
   )
 
 }

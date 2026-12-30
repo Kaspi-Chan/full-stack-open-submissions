@@ -29,7 +29,6 @@ const App = () => {
   const [nottificaitonMessage, setNottificaitonMessage] = useState(null)
   const [isError, setIsError] = useState(false)
 
-  const [showBlogForm, setShowBlogForm] = useState(false)
   const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes)
 
   useEffect(() => {
@@ -83,8 +82,7 @@ const App = () => {
       const newBlog = await blogService.createBlog(blogInfo)
       setBlogs(blogs.concat(newBlog))
       handleNottification(`a new blog "${newBlog.title}"! by ${newBlog.author} added`, false)
-      setShowBlogForm(false)
-      navigate(`/`)
+      navigate('/')
       return true
     } catch (error) {
       handleNottification(`Couldn't create new blog: ${error}`, true)
@@ -134,22 +132,22 @@ const App = () => {
           <Link style={padding} to="/new-blog">new blog</Link>
         )}
         {
-          user 
-          ? <button onClick={handleLogout}>logout</button> 
-          : <Link style={padding} to="/login">login</Link>
+          user
+            ? <button onClick={handleLogout}>logout</button>
+            : <Link style={padding} to="/login">login</Link>
         }
       </div>
 
       <Routes>
         <Route path='/blogs/:id' element={
-          <Blog 
-            blog={blog} 
-            user={user} 
-            handleLike={handleLike} 
-            handleRemove={handleRemove} 
+          <Blog
+            blog={blog}
+            user={user}
+            handleLike={handleLike}
+            handleRemove={handleRemove}
           />} />
         <Route path="/" element={
-          <Home 
+          <Home
             sortedBlogs={sortedBlogs}
             handleLike={handleLike}
             handleRemove={handleRemove}
@@ -159,7 +157,7 @@ const App = () => {
         <Route path="/login" element={
           <Login handleLogin={handleLogin} user={user} />
         } />
-        {user && 
+        {user &&
           <Route path="/new-blog" element={
             <CreateBlog addBlog={addBlog} handleNottification={handleNottification} />
           } />

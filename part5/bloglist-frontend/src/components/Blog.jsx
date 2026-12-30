@@ -9,7 +9,7 @@ const Blog = ({ blog, user, handleLike, handleRemove }) => {
   }
 
   return (
-    <div style={blogStyle} className='blog' data-testid='blog'>
+    <div style={blogStyle} className='blog'>
       <h1 className='blog-title'>{blog.author} : {blog.title} </h1>
       <div className='blog-content'>
         <a href={blog.url}>{blog.url}</a>

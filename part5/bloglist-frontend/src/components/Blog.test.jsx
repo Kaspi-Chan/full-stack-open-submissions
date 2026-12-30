@@ -41,7 +41,7 @@ describe('<Blog />', () => {
   })
 
   test('renders content for logged in user', () => {
-    render(<Blog blog={blogData} user={{...user, username: 'notcreator'}} />)
+    render(<Blog blog={blogData} user={{ ...user, username: 'notcreator' }} />)
     assertAlwaysDisplayedContent()
 
     const likeButton = screen.getByRole('button', { name: 'like' })

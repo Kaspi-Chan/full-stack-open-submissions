@@ -1,4 +1,4 @@
-import BlogForm from "./BlogForm"
+import BlogForm from './BlogForm'
 
 const CreateBlog = ({ addBlog, handleNottification }) => {
   return (

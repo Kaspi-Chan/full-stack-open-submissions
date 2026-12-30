@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const Login = ({ handleLogin, user }) => {
   const [username, setUsername] = useState('')
@@ -14,7 +14,9 @@ const Login = ({ handleLogin, user }) => {
       setUsername('')
       setPassword('')
       navigate('/')
-    } catch (error) {}
+    }  catch {
+      // handleLogin already shows the error message
+    }
   }
 
   if (user === null) {
