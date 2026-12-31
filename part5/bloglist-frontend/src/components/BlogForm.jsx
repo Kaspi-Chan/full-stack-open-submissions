@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TextField, Button } from '@mui/material'
 
 const BlogForm = ({ addBlog, handleNottification }) => {
   const [title, setTitle] = useState('')
@@ -22,26 +23,29 @@ const BlogForm = ({ addBlog, handleNottification }) => {
   }
 
   return (
-    <form onSubmit={handleCreateBlog}>
+    <form onSubmit={handleCreateBlog} style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}>
       <div>
-        <label>
-          title:
-          <input type='text' value={title} onInput={({ target }) => setTitle(target.value)} />
-        </label>
+        <TextField
+          label="title"
+          value={title}
+          onChange={({ target }) => setTitle(target.value)}
+        />
       </div>
       <div>
-        <label>
-          author:
-          <input type='text' value={author} onInput={({ target }) => setAuthor(target.value)} />
-        </label>
+        <TextField
+          label="author"
+          value={author}
+          onChange={({ target }) => setAuthor(target.value)}
+        />
       </div>
       <div>
-        <label>
-          url:
-          <input type='text' value={url} onInput={({ target }) => setUrl(target.value)} />
-        </label>
+        <TextField
+          label="url"
+          value={url}
+          onChange={({ target }) => setUrl(target.value)}
+        />
       </div>
-      <button type="submit">Create</button>
+      <Button type='submit' variant="contained" >Create</Button>
     </form>
   )
 }

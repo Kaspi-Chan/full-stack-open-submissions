@@ -9,6 +9,7 @@ import Home from './components/Home'
 import Login from './components/Login'
 import { Link, Route, Routes, useMatch, useNavigate } from 'react-router-dom'
 import CreateBlog from './components/CreateBlog'
+import { Container } from '@mui/material'
 
 const getUserFromLocalStorage = () => {
   const loggedInUserJSON = window.localStorage.getItem('loggedInUser')
@@ -123,7 +124,7 @@ const App = () => {
   }
 
   return (
-    <div>
+    <Container>
       <Nottificaton message={nottificaitonMessage} isError={isError} />
 
       <div>
@@ -163,7 +164,7 @@ const App = () => {
           } />
         }
       </Routes>
-    </div>
+    </Container>
   )
 }
 
