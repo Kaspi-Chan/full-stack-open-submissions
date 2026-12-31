@@ -9,7 +9,7 @@ import Home from './components/Home'
 import Login from './components/Login'
 import { Link, Route, Routes, useMatch, useNavigate } from 'react-router-dom'
 import CreateBlog from './components/CreateBlog'
-import { Container } from '@mui/material'
+import { AppBar, Box, Button, Container, Toolbar, Typography } from '@mui/material'
 
 const getUserFromLocalStorage = () => {
   const loggedInUserJSON = window.localStorage.getItem('loggedInUser')
@@ -119,25 +119,28 @@ const App = () => {
     }
   }
 
-  const padding = {
-    padding: 5
-  }
+  const style = { '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' }, marginInline: 0.5 }
 
   return (
     <Container>
-      <Nottificaton message={nottificaitonMessage} isError={isError} />
+      <AppBar position="static" sx={{ padding: '10px' }}>
+        <Toolbar>
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+            Blog App
+          </Typography>
+          <Box>
+            <Button component={Link} to="/" color='inherit' sx={style}>blogs</Button>
+            {user
+              && (<Button component={Link} to="/new-blog" color='inherit' sx={style}>new blog</Button>)}
+            {user
+              ? <Button variant="outlined" onClick={handleLogout} color="inherit" sx={style}>logout</Button>
+              : <Button component={Link} to="/login" color='inherit' sx={style}>login</Button>
+            }
+          </Box>
+        </Toolbar>
+      </AppBar>
 
-      <div>
-        <Link style={padding} to="/">blogs</Link>
-        {user && (
-          <Link style={padding} to="/new-blog">new blog</Link>
-        )}
-        {
-          user
-            ? <button onClick={handleLogout}>logout</button>
-            : <Link style={padding} to="/login">login</Link>
-        }
-      </div>
+      <Nottificaton message={nottificaitonMessage} isError={isError} />
 
       <Routes>
         <Route path='/blogs/:id' element={
